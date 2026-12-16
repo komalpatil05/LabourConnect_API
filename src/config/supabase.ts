@@ -5,7 +5,7 @@ import { env } from './env.js';
  * Creates a stateless Supabase client for public auth actions (signUp, signIn, refresh).
  */
 export function createAuthClient(): SupabaseClient {
-  return createClient(env.supabaseUrl, env.supabasePublishableKey, {
+  return createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
@@ -19,7 +19,7 @@ export function createAuthClient(): SupabaseClient {
  * so PostgreSQL Row Level Security (RLS) is enforced on every query and mutation.
  */
 export function createUserClient(accessToken: string): SupabaseClient {
-  return createClient(env.supabaseUrl, env.supabasePublishableKey, {
+  return createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

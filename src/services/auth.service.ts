@@ -272,7 +272,7 @@ export async function logoutUser(accessToken: string | null): Promise<void> {
   const response = await fetch(`${env.supabaseUrl}/auth/v1/logout`, {
     method: 'POST',
     headers: {
-      apikey: env.supabasePublishableKey,
+      apikey: env.supabaseAnonKey,
       Authorization: `Bearer ${accessToken}`,
     },
   });
