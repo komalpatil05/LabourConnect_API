@@ -5,12 +5,34 @@ import { createAuthClient } from './config/supabase.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { apiRouter } from './routes/index.js';
 
+function isOriginAllowed(origin: string | undefined, allowedPatterns: string[]): boolean {
+  if (!origin) return true;
+  for (const pattern of allowedPatterns) {
+    if (pattern === '*' || pattern === origin) return true;
+    if (pattern.includes('*')) {
+      const escaped: string = pattern
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\*/g, '.*');
+      if (new RegExp(`^${escaped}$`).test(origin)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function createApp() {
   const app = express();
 
   app.use(
     cors({
-      origin: env.corsOrigins,
+      origin: (origin, callback) => {
+        if (isOriginAllowed(origin, env.corsOrigins)) {
+          callback(null, true);
+        } else {
+          callback(new Error(`CORS blocked for origin: ${origin}`));
+        }
+      },
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     })
